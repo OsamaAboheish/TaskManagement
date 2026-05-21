@@ -1,137 +1,105 @@
 # Project & Task Management API
 
-ASP.NET Core Web API (.NET 9) with Clean Architecture, Entity Framework Core, SQL Server, and JWT authentication.
+## 📌 Overview
 
-## Features
+This is a simple **Project & Task Management REST API** built using ASP.NET Core Web API.  
+The system allows authenticated users to manage projects and tasks within those projects.
 
-- User registration and login (JWT)
-- CRUD for projects (scoped per user)
-- Tasks per project: create, list, update status, delete
+The project is designed following **Clean Architecture principles** to ensure scalability, maintainability, and separation of concerns.
 
-## Architecture
+---
 
-```
-TaskManagement.Api          → Controllers, middleware, Swagger, JWT pipeline
-TaskManagement.Application  → DTOs, interfaces, validators, exceptions
-TaskManagement.Infrastructure → EF Core, JWT token service, application services
-TaskManagement.Domain       → Entities and enums
-```
+## 🎯 Features
 
-**Dependency rule:** dependencies point inward. Domain has no external dependencies.
+### 🔐 Authentication
+- User Registration
+- User Login
+- JWT Token Authentication
 
-**Note:** Application services (`AuthService`, `ProjectService`, `TaskService`) live in Infrastructure for pragmatic delivery. Interfaces are defined in Application so the API depends on abstractions.
+### 📁 Projects Module
+- Create Project
+- Get All Projects
+- Get Project By Id
+- Update Project
+- Delete Project
 
-## Prerequisites
+### 📌 Tasks Module
+- Create Task
+- Update Task Status
+- Get Tasks By Project
+- Delete Task
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download)
-- SQL Server or LocalDB (default connection uses LocalDB)
+---
 
-## Configuration (required)
+## 🧱 Architecture
 
-JWT signing key is **not** stored in appsettings. Set it via User Secrets (development) or environment variables (production):
+The solution follows **Clean Architecture** and is divided into the following layers:
 
+### 1. API Layer
+- ASP.NET Core Web API Controllers
+- Handles HTTP requests & responses
+- JWT Authentication setup
+- Dependency Injection configuration
+
+### 2. Application Layer
+- Business logic (Use Cases)
+- DTOs (Data Transfer Objects)
+- Interfaces
+- Validation rules
+- Service contracts
+
+### 3. Domain Layer
+- Core Entities:
+  - Project
+  - Task
+- Business rules
+- No external dependencies
+
+### 4. Infrastructure Layer
+- Entity Framework Core implementation
+- Database context
+- Repository implementations
+- External services (JWT, etc.)
+
+### 5. Tests Layer (Optional if implemented)
+- Unit Tests
+- Integration Tests
+- Testing Application & Domain logic
+
+---
+
+## 🛠 Tech Stack
+
+- .NET 9
+- ASP.NET Core Web API
+- Entity Framework Core
+- SQL Server
+- JWT Authentication
+- Clean Architecture
+
+---
+
+## 📦 Database Models
+
+### Project
+- Id
+- Name
+- Description
+- CreatedAt
+
+### Task
+- Id
+- Title
+- Description
+- Status
+- DueDate
+- Priority
+- ProjectId
+
+---
+
+## 🚀 How to Run the Project
+
+### 1. Clone Repository
 ```bash
-cd src/TaskManagement.Api
-dotnet user-secrets init
-dotnet user-secrets set "Jwt:Key" "YourSuperSecretKey_AtLeast32Characters!"
-```
-
-Optional override for connection string:
-
-```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=(localdb)\\mssqllocaldb;Database=TaskManagementDb;Trusted_Connection=True;TrustServerCertificate=True"
-```
-
-The API validates at startup that `Jwt:Key` is at least 32 characters and not a placeholder.
-
-**Important:** Never commit JWT keys to source control.
-
-## Database
-
-```bash
-dotnet ef database update --project src/TaskManagement.Infrastructure --startup-project src/TaskManagement.Api
-```
-
-## Run
-
-```bash
-dotnet run --project src/TaskManagement.Api
-```
-
-- HTTP: `http://localhost:5272`
-- Swagger UI (Development): `http://localhost:5272/swagger`
-
-## Authentication flow
-
-1. `POST /api/auth/register` with `{ "email", "password", "fullName?" }`
-   - Password: min 8 chars, uppercase, lowercase, digit
-2. `POST /api/auth/login` with `{ "email", "password" }`
-3. Copy `token` from the response
-4. In Swagger: **Authorize** → enter `Bearer {your-token}`
-
-## API Endpoints
-
-| Area | Method | Route |
-|------|--------|-------|
-| Auth | POST | `/api/auth/register` |
-| Auth | POST | `/api/auth/login` |
-| Projects | POST | `/api/projects` |
-| Projects | GET | `/api/projects` |
-| Projects | GET | `/api/projects/{id}` |
-| Projects | PUT | `/api/projects/{id}` |
-| Projects | DELETE | `/api/projects/{id}` |
-| Tasks | POST | `/api/projects/{projectId}/tasks` |
-| Tasks | GET | `/api/projects/{projectId}/tasks` |
-| Tasks | PATCH | `/api/tasks/{id}/status` |
-| Tasks | DELETE | `/api/tasks/{id}` |
-
-Protected endpoints require JWT Bearer authentication.
-
-## Error handling
-
-All errors (including JWT 401/403) return a unified JSON shape:
-
-```json
-{
-  "success": false,
-  "message": "Error description",
-  "errors": { "PropertyName": ["detail"] }
-}
-```
-
-| Status | Scenario |
-|--------|----------|
-| 400 | Validation errors / invalid task status |
-| 401 | Missing or invalid JWT / invalid login |
-| 403 | Forbidden |
-| 404 | Resource not found (includes cross-user access) |
-| 409 | Duplicate email on register |
-| 500 | Unexpected server error |
-
-## Testing
-
-```bash
-dotnet test
-```
-
-## Project structure
-
-```
-TaskManagement.sln
-src/
-  TaskManagement.Domain/
-  TaskManagement.Application/
-  TaskManagement.Infrastructure/
-  TaskManagement.Api/
-tests/
-  TaskManagement.UnitTests/
-```
-
-## Submission checklist
-
-- [x] User-scoped project/task access
-- [x] FluentValidation on all request DTOs
-- [x] Global exception middleware + unified JWT error responses
-- [x] JWT via User Secrets (no committed secrets)
-- [x] EF Core migrations with indexes and cascade delete
-- [x] Unit tests for auth and ownership
+git clone <repo-url>
