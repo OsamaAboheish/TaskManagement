@@ -1,0 +1,37 @@
+@host = http://localhost:5272
+@token = {{login.response.body.token}}
+
+### Register
+# @name register
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "demo@example.com",
+  "password": "Password123!",
+  "fullName": "Demo User"
+}
+
+### Login
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@example.com",
+  "password": "Password123!"
+}
+
+### Create Project
+POST {{host}}/api/projects
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "My Project",
+  "description": "Sample project"
+}
+
+### Get All Projects
+GET {{host}}/api/projects
+Authorization: Bearer {{token}}
